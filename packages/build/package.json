@@ -8,6 +8,6 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.15.3",
-    "execa": "^9.6.1"
+    "execa": "^10.2.1"
   }
 }
