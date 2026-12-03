@@ -13,13 +13,13 @@ export const create = async ({
   path,
   requiresSocket,
 }: {
-  commandMap: any
-  env?: any
-  argv?: any
-  execArgv?: any
+  commandMap: Readonly<Record<string, unknown>>
+  env?: Readonly<Record<string, string | undefined>>
+  argv?: readonly string[]
+  execArgv?: readonly string[]
   path: string
   name: string
-  requiresSocket?: any
+  requiresSocket?: (method: string) => boolean
 }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
@@ -32,8 +32,7 @@ export const create = async ({
   })
   const ipc = IpcParentWithElectronUtilityProcess.wrap(rawIpc)
   if (requiresSocket) {
-    // @ts-ignore
-    ipc.requiresSocket = requiresSocket
+    Object.assign(ipc, { requiresSocket })
   }
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

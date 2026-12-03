@@ -9,7 +9,7 @@ class MockWorker {
 }
 
 // Mock global Worker
-globalThis.Worker = MockWorker as any
+globalThis.Worker = MockWorker as unknown as typeof Worker
 
 test('should return true for Worker instances', () => {
   const worker = new Worker('data:text/javascript,')

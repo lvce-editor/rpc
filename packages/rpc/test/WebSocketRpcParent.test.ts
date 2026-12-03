@@ -45,10 +45,9 @@ test('create - creates rpc parent with websocket', async () => {
     invoke: jest.fn(),
     send: jest.fn(),
   }
-  const mockWebSocket = {}
+  const mockWebSocket = {} as WebSocket
 
-  // @ts-ignore
-  mockIpcParentWithWebSocket.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithWebSocket.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithWebSocket.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
@@ -56,7 +55,6 @@ test('create - creates rpc parent with websocket', async () => {
 
   const result = await create({
     commandMap: mockCommandMap,
-    // @ts-ignore
     webSocket: mockWebSocket,
   })
 
@@ -77,8 +75,7 @@ test('create - wraps ipc connection errors', async () => {
   await expect(
     create({
       commandMap: {},
-      // @ts-ignore
-      webSocket: {},
+      webSocket: {} as WebSocket,
     }),
   ).rejects.toThrow('Failed to create rpc connection: WebSocket connection error')
 })

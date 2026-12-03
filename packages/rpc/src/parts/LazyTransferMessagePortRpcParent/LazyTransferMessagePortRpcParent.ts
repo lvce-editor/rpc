@@ -7,7 +7,7 @@ export const create = async ({
   isMessagePortOpen,
   send,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   send: (port: MessagePort) => Promise<void>
   isMessagePortOpen?: boolean
 }): Promise<Rpc> => {

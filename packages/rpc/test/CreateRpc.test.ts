@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import type { IJsonRpcRequest } from '../src/parts/JsonRpcTypes/JsonRpcTypes.ts'
 import * as CreateRpc from '../src/parts/CreateRpc/CreateRpc.js'
 import * as HandleIpc from '../src/parts/HandleIpc/HandleIpc.js'
 
@@ -21,12 +22,12 @@ class MockIpc extends EventTarget {
       this.dispatchEvent(newEvent)
     })
 
-    this.send = jest.fn((message: any) => {
+    this.send = jest.fn((message: unknown) => {
       this.#port1.postMessage(message)
     })
 
-    this.sendAndTransfer = jest.fn((message: any, transfer: any) => {
-      this.#port1.postMessage(message, { transfer })
+    this.sendAndTransfer = jest.fn((message: unknown, transfer: unknown) => {
+      this.#port1.postMessage(message, { transfer: transfer as Transferable[] | undefined })
     })
   }
 
@@ -62,11 +63,11 @@ test('createRpc - invoke method sends message and receives response', async () =
   HandleIpc.handleIpc(mockIpc)
   const rpc = CreateRpc.createRpc(mockIpc)
 
-  mockIpc.send.mockImplementation((message: any) => {
+  mockIpc.send.mockImplementation((message: unknown) => {
     mockIpc.dispatchEvent(
       new MessageEvent('message', {
         data: {
-          id: message.id,
+          id: (message as IJsonRpcRequest).id,
           jsonrpc: '2.0',
           result: 'test-result',
         },
@@ -89,14 +90,14 @@ test('createRpc - invoke method handles rejection', async () => {
   const mockIpc = new MockIpc()
   HandleIpc.handleIpc(mockIpc)
 
-  mockIpc.send.mockImplementation((message: any) => {
+  mockIpc.send.mockImplementation((message: unknown) => {
     mockIpc.dispatchEvent(
       new MessageEvent('message', {
         data: {
           error: {
             message: 'Test error',
           },
-          id: message.id,
+          id: (message as IJsonRpcRequest).id,
           jsonrpc: '2.0',
         },
       }),
@@ -114,11 +115,11 @@ test('createRpc - invokeAndTransfer method sends message with transfer and recei
   const rpc = CreateRpc.createRpc(mockIpc)
   const transferable = new ArrayBuffer(8)
 
-  mockIpc.sendAndTransfer.mockImplementation((message: any) => {
+  mockIpc.sendAndTransfer.mockImplementation((message: unknown) => {
     mockIpc.dispatchEvent(
       new MessageEvent('message', {
         data: {
-          id: message.id,
+          id: (message as IJsonRpcRequest).id,
           jsonrpc: '2.0',
           result: 'test-result',
         },
@@ -142,14 +143,14 @@ test('createRpc - invokeAndTransfer method handles rejection', async () => {
   HandleIpc.handleIpc(mockIpc)
   const transferable = new ArrayBuffer(8)
 
-  mockIpc.sendAndTransfer.mockImplementation((message: any) => {
+  mockIpc.sendAndTransfer.mockImplementation((message: unknown) => {
     mockIpc.dispatchEvent(
       new MessageEvent('message', {
         data: {
           error: {
             message: 'Test error',
           },
-          id: message.id,
+          id: (message as IJsonRpcRequest).id,
           jsonrpc: '2.0',
         },
       }),

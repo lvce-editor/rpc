@@ -1,3 +1,3 @@
-export const isWorker = (value: any): boolean => {
+export const isWorker = (value: unknown): boolean => {
   return value instanceof Worker
 }

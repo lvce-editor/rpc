@@ -11,7 +11,13 @@ const waitForReconnect = async (): Promise<void> => {
   })
 }
 
-const connect = async ({ commandMap, wsUrl }: { commandMap: any; wsUrl: string }): Promise<{ rpc: Rpc; webSocket: WebSocket }> => {
+const connect = async ({
+  commandMap,
+  wsUrl,
+}: {
+  commandMap: Readonly<Record<string, unknown>>
+  wsUrl: string
+}): Promise<{ rpc: Rpc; webSocket: WebSocket }> => {
   const webSocket = new WebSocket(wsUrl)
   try {
     const rpc = await WebSocketRpcParent.create({
@@ -33,7 +39,7 @@ export const create = async ({
   onClose,
   type,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   onClose?: () => void
   type: string
 }): Promise<Rpc> => {

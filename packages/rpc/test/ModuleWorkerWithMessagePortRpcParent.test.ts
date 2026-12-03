@@ -59,8 +59,7 @@ test('create - creates rpc parent with module worker and message port', async ()
   const mockCommandMap = { testCommand: jest.fn() }
   const url = 'test-url'
 
-  // @ts-ignore
-  mockIpcParentWithModuleWorker.create.mockResolvedValue(mockWorker)
+  mockIpcParentWithModuleWorker.create.mockImplementation(async () => mockWorker)
   mockIpcParentWithModuleWorker.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
   mockIsWorker.isWorker.mockReturnValue(true)
@@ -68,8 +67,7 @@ test('create - creates rpc parent with module worker and message port', async ()
   const result = await create({
     commandMap: mockCommandMap,
     name: 'test-worker',
-    // @ts-ignore
-    port: mockMessagePort,
+    port: mockMessagePort as MessagePort,
     url,
   })
 
@@ -95,15 +93,13 @@ test('create - throws error when worker is not of type Worker', async () => {
   const mockCommandMap = { testCommand: jest.fn() }
   const url = 'test-url'
 
-  // @ts-ignore
-  mockIpcParentWithModuleWorker.create.mockResolvedValue(mockWorker)
+  mockIpcParentWithModuleWorker.create.mockImplementation(async () => mockWorker)
   mockIsWorker.isWorker.mockReturnValue(false)
 
   await expect(
     create({
       commandMap: mockCommandMap,
-      // @ts-ignore
-      port: mockMessagePort,
+      port: mockMessagePort as MessagePort,
       url,
     }),
   ).rejects.toThrow('worker must be of type Worker')

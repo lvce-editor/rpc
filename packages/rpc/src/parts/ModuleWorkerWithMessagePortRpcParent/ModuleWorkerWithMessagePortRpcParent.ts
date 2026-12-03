@@ -11,7 +11,7 @@ export const create = async ({
   port,
   url,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   url: string
   port: MessagePort
   name?: string

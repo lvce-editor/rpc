@@ -1,4 +1,4 @@
 export interface RpcClientOptions {
-  readonly commandMap?: any
-  readonly [key: string]: any
+  readonly commandMap?: Readonly<Record<string, unknown>>
+  readonly [key: string]: unknown
 }

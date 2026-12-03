@@ -40,8 +40,7 @@ test('create - creates rpc client with node forked process', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcChild.listen.mockResolvedValue(mockIpc)
+  mockIpcChild.listen.mockImplementation(async () => mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
   const mockCommandMap = { testCommand: jest.fn() }

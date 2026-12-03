@@ -11,16 +11,16 @@ export const create = async ({
   request,
   requiresSocket,
 }: {
-  commandMap: any
-  request: any
-  handle: any
-  requiresSocket?: any
+  commandMap: Readonly<Record<string, unknown>>
+  request: unknown
+  handle: unknown
+  requiresSocket?: (method: string) => boolean
 }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
   const ipc = await IpcChild.listen(IpcChildWithWebSocket, { handle, request })
   if (requiresSocket) {
-    ipc.requiresSocket = requiresSocket
+    Object.assign(ipc, { requiresSocket })
   }
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

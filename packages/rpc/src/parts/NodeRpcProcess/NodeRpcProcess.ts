@@ -63,7 +63,7 @@ export const create = async ({ commandMap }: CreateOptions): Promise<Rpc> => {
     }
   }
 
-  const parentCommandMap: Record<string, (...args: readonly any[]) => any> = {
+  const parentCommandMap: Record<string, (...args: readonly never[]) => unknown> = {
     async 'HandleElectronMessagePort.handleElectronMessagePort'(messagePort: MessagePort): Promise<void> {
       if (controlPortAttached) {
         throw new Error('Node rpc process already has a control connection')

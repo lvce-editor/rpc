@@ -5,7 +5,7 @@ export const create = async ({
   commandMap,
   messagePort,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   messagePort: MessagePort
 }): Promise<Rpc> => {
   return PlainMessagePortRpc.create({

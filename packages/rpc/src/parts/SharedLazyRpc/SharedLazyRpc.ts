@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
-import type { Rpc } from '../Rpc/Rpc.ts'
+import type { Rpc, RpcResult } from '../Rpc/Rpc.ts'
 
 export const createSharedLazyRpc = (factory: () => Promise<Rpc>): Rpc => {
   let rpcPromise: Promise<Rpc> | undefined
@@ -14,11 +14,11 @@ export const createSharedLazyRpc = (factory: () => Promise<Rpc>): Rpc => {
       const rpc = await getOrCreate()
       await rpc.dispose()
     },
-    async invoke(method, ...params): Promise<any> {
+    async invoke(method, ...params): Promise<RpcResult> {
       const rpc = await getOrCreate()
       return rpc.invoke(method, ...params)
     },
-    async invokeAndTransfer(method, ...params): Promise<any> {
+    async invokeAndTransfer(method, ...params): Promise<RpcResult> {
       const rpc = await getOrCreate()
       return rpc.invokeAndTransfer(method, ...params)
     },

@@ -7,7 +7,7 @@ export const create = async ({
   onClose,
   type,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   onClose?: () => void
   type: string
 }): Promise<Rpc> => {

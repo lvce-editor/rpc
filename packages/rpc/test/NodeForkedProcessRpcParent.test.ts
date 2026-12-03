@@ -46,8 +46,7 @@ test('create - creates rpc parent with node forked process', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcParentWithNodeForkedProcess.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithNodeForkedProcess.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithNodeForkedProcess.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
@@ -93,8 +92,7 @@ test('create - creates rpc parent with minimal options', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcParentWithNodeForkedProcess.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithNodeForkedProcess.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithNodeForkedProcess.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 

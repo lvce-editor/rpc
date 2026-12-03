@@ -34,6 +34,8 @@ jest.unstable_mockModule('../src/parts/CreateRpc/CreateRpc.js', () => mockCreate
 
 const { create } = await import('../src/parts/ElectronUtilityProcessRpcParent/ElectronUtilityProcessRpcParent.js')
 
+const requiresSocket = (): boolean => true
+
 test('create - creates rpc parent with electron utility process', async () => {
   const mockRawIpc = {
     raw: true,
@@ -46,8 +48,7 @@ test('create - creates rpc parent with electron utility process', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcParentWithElectronUtilityProcess.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithElectronUtilityProcess.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithElectronUtilityProcess.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
@@ -93,8 +94,7 @@ test('create - creates rpc parent with minimal options', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcParentWithElectronUtilityProcess.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithElectronUtilityProcess.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithElectronUtilityProcess.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
@@ -126,7 +126,7 @@ test('create - sets requiresSocket on ipc when provided', async () => {
   const mockRawIpc = {
     raw: true,
   }
-  const mockIpc: any = {
+  const mockIpc: unknown = {
     wrapped: true,
   }
   const mockRpc = {
@@ -134,15 +134,13 @@ test('create - sets requiresSocket on ipc when provided', async () => {
     send: jest.fn(),
   }
 
-  // @ts-ignore
-  mockIpcParentWithElectronUtilityProcess.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithElectronUtilityProcess.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithElectronUtilityProcess.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
   const mockCommandMap = { testCommand: jest.fn() }
   const path = '/path/to/utility.js'
   const name = 'utility-process'
-  const requiresSocket = true
 
   const result = await create({
     commandMap: mockCommandMap,
@@ -160,7 +158,7 @@ test('create - sets requiresSocket on ipc when provided', async () => {
     path,
   })
   expect(mockIpcParentWithElectronUtilityProcess.wrap).toHaveBeenCalledWith(mockRawIpc)
-  expect(mockIpc.requiresSocket).toBe(requiresSocket)
+  expect((mockIpc as { readonly requiresSocket?: unknown }).requiresSocket).toBe(requiresSocket)
   expect(mockHandleIpc.handleIpc).toHaveBeenCalledWith(mockIpc)
   expect(mockCreateRpc.createRpc).toHaveBeenCalledWith(mockIpc)
   expect(result).toBe(mockRpc)
