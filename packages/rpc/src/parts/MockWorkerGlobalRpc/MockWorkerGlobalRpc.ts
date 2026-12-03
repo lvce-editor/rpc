@@ -27,8 +27,7 @@ export const mockWorkerGlobalRpc = (): MockWorkerGlobalRpcResult => {
 
   globalThis.postMessage = (): void => {}
 
-  // @ts-ignore
-  globalThis.WorkerGlobalScope = {}
+  globalThis.WorkerGlobalScope = {} as typeof WorkerGlobalScope
   const { port1, port2 } = new MessageChannel()
   return {
     dispose(): void {

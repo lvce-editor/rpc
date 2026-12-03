@@ -10,7 +10,7 @@ export const create = async ({
   name,
   url,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   url: string
   name?: string
 }): Promise<Rpc> => {

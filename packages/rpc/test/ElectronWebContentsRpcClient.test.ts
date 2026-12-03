@@ -30,6 +30,8 @@ jest.unstable_mockModule('@lvce-editor/ipc', () => ({
   IpcChildWithRendererProcess2: mockIpcChildWithRendererProcess2,
 }))
 
+const requiresSocket = (): boolean => true
+
 test('create returns rpc and sets up ipc with requiresSocket', async () => {
   const mockIpc = {
     requiresSocket: undefined,
@@ -47,8 +49,7 @@ test('create returns rpc and sets up ipc with requiresSocket', async () => {
   const { create } = await import('../src/parts/ElectronWebContentsRpcClient/ElectronWebContentsRpcClient.js')
 
   const commandMap = { foo: 'bar' }
-  const webContents = { id: 1 }
-  const requiresSocket = { socket: true }
+  const webContents = { id: 1 } as unknown as MessagePort
 
   const rpc = await create({ commandMap, requiresSocket, webContents })
 
@@ -77,7 +78,7 @@ test('create returns rpc without requiresSocket', async () => {
   const { create } = await import('../src/parts/ElectronWebContentsRpcClient/ElectronWebContentsRpcClient.js')
 
   const commandMap = { foo: 'bar' }
-  const webContents = { id: 2 }
+  const webContents = { id: 2 } as unknown as MessagePort
 
   const rpc = await create({ commandMap, webContents })
 

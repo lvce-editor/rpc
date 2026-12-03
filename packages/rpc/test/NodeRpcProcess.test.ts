@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import type { Rpc } from '../src/parts/Rpc/Rpc.ts'
 
 interface RpcClientOptions {
-  readonly commandMap: Record<string, (...args: readonly any[]) => any>
+  readonly commandMap: Record<string, (...args: readonly unknown[]) => unknown>
   readonly [key: string]: unknown
 }
 
-type CreateRpcClient = (options: RpcClientOptions) => Promise<any>
+type CreateRpcClient = (options: RpcClientOptions) => Promise<unknown>
 
 const mockElectronMessagePortRpcClient = {
   create: jest.fn<CreateRpcClient>(),
@@ -44,7 +44,7 @@ jest.unstable_mockModule(
 const NodeRpcProcess = await import('../src/parts/NodeRpcProcess/NodeRpcProcess.js')
 
 const originalArgv = process.argv
-let originalDisconnectListeners: readonly ((...args: readonly any[]) => void)[] = []
+let originalDisconnectListeners: readonly ((...args: readonly unknown[]) => void)[] = []
 
 const createMockRpc = (): Rpc => ({
   dispose: jest.fn(async () => {}),
@@ -138,7 +138,9 @@ test('rejects a second Electron secondary control port', async () => {
 
 test('allows retrying after Electron secondary control setup fails', async () => {
   mockElectronUtilityProcessRpcClient.create.mockResolvedValue(createMockRpc())
-  mockElectronMessagePortRpcClient.create.mockRejectedValueOnce(new Error('control failed')).mockResolvedValueOnce(createMockRpc())
+  mockElectronMessagePortRpcClient.create
+    .mockRejectedValueOnce(new Error('control failed'))
+    .mockResolvedValueOnce(createMockRpc())
   await NodeRpcProcess.create({ commandMap: {} })
   const [{ commandMap }] = mockElectronUtilityProcessRpcClient.create.mock.calls[0]
 

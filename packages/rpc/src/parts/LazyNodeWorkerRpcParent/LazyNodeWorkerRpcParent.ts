@@ -10,12 +10,12 @@ export const create = ({
   path,
   stdio,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   argv?: readonly string[]
   execArgv?: readonly string[]
   path: string
   stdio?: string
-  env?: any
+  env?: Readonly<Record<string, string | undefined>>
 }): Rpc => {
   return createSharedLazyRpc(() => {
     return NodeWorkerRpcParent.create({

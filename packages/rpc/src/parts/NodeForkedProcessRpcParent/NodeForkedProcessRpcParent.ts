@@ -12,13 +12,13 @@ export const create = async ({
   path,
   stdio,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   argv?: readonly string[]
   execArgv?: readonly string[]
   isMessagePortOpen?: boolean
   path: string
   stdio?: string
-  env?: any
+  env?: Readonly<Record<string, string | undefined>>
 }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)

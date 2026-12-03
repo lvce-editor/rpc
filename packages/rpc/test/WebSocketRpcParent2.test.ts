@@ -1,6 +1,6 @@
 import { test, expect, beforeEach, afterEach, jest } from '@jest/globals'
 
-let originalWebSocket: any
+let originalWebSocket: typeof WebSocket
 
 beforeEach(() => {
   originalWebSocket = globalThis.WebSocket
@@ -18,7 +18,7 @@ test('create returns rpc from WebSocketRpcParent', async () => {
 
   let wsCreatedWith: string | undefined
   const addEventListener = jest.fn()
-  const wsInstance: any = {
+  const wsInstance: unknown = {
     addEventListener,
     readyState: 1,
   }
@@ -36,8 +36,8 @@ test('create returns rpc from WebSocketRpcParent', async () => {
   }))
   const fakeRpc = {
     dispose: async (): Promise<void> => {},
-    invoke: async (): Promise<any> => 1,
-    invokeAndTransfer: async (): Promise<any> => 2,
+    invoke: async (): Promise<unknown> => 1,
+    invokeAndTransfer: async (): Promise<unknown> => 2,
     send: (): void => {},
   }
   jest.unstable_mockModule('../src/parts/WebSocketRpcParent/WebSocketRpcParent.js', () => ({
@@ -48,7 +48,7 @@ test('create returns rpc from WebSocketRpcParent', async () => {
   globalThis.WebSocket = function (url: string) {
     wsCreatedWith = url
     return wsInstance
-  } as any
+  } as unknown as typeof WebSocket
 
   // Dynamic imports after mocking
   const WebSocketRpcParent2 = await import('../src/parts/WebSocketRpcParent2/WebSocketRpcParent2.js')
@@ -103,18 +103,21 @@ test('retries once when the initial websocket connection fails', async () => {
   }))
   const fakeRpc = {
     dispose: async (): Promise<void> => {},
-    invoke: async (): Promise<any> => 1,
-    invokeAndTransfer: async (): Promise<any> => 2,
+    invoke: async (): Promise<unknown> => 1,
+    invokeAndTransfer: async (): Promise<unknown> => 2,
     send: (): void => {},
   }
-  const createRpc = jest.fn().mockRejectedValueOnce(new Error('WebSocket connection error') as never).mockResolvedValueOnce(fakeRpc as never)
+  const createRpc = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('WebSocket connection error') as never)
+    .mockResolvedValueOnce(fakeRpc as never)
   jest.unstable_mockModule('../src/parts/WebSocketRpcParent/WebSocketRpcParent.js', () => ({
     create: createRpc,
   }))
 
   globalThis.WebSocket = function () {
     return webSockets.shift()
-  } as any
+  } as unknown as typeof WebSocket
 
   const WebSocketRpcParent2 = await import('../src/parts/WebSocketRpcParent2/WebSocketRpcParent2.js')
 

@@ -41,8 +41,7 @@ test('create - creates rpc client with electron message port', async () => {
   }
   const mockMessagePort = {}
 
-  // @ts-ignore
-  mockIpcChild.listen.mockResolvedValue(mockIpc)
+  mockIpcChild.listen.mockImplementation(async () => mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
   const mockCommandMap = { testCommand: jest.fn() }

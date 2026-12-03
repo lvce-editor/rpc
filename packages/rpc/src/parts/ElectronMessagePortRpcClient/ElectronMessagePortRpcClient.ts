@@ -10,15 +10,15 @@ export const create = async ({
   messagePort,
   requiresSocket,
 }: {
-  commandMap: any
-  messagePort: any
-  requiresSocket?: any
+  commandMap: Readonly<Record<string, unknown>>
+  messagePort: Parameters<typeof IpcChildWithElectronMessagePort.listen>[0]['messagePort']
+  requiresSocket?: (method: string) => boolean
 }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
   const ipc = await IpcChild.listen(IpcChildWithElectronMessagePort, { messagePort })
   if (requiresSocket) {
-    ipc.requiresSocket = requiresSocket
+    Object.assign(ipc, { requiresSocket })
   }
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

@@ -1,6 +1,6 @@
 import { unwrapJsonRpcResult } from '@lvce-editor/json-rpc'
 import type { IpcConnection } from '../JsonRpcTypes/JsonRpcTypes.ts'
-import type { Rpc } from '../Rpc/Rpc.ts'
+import type { Rpc, RpcResult } from '../Rpc/Rpc.ts'
 import * as JsonRpcEvent from '../JsonRpcEvent/JsonRpcEvent.ts'
 import * as JsonRpcRequest from '../JsonRpcRequest/JsonRpcRequest.ts'
 import { registerPromise } from '../RegisterPromise/RegisterPromise.ts'
@@ -25,9 +25,9 @@ const invokeHelper = async <T>(
   return unwrapJsonRpcResult(responseMessage)
 }
 
-export const createRpc = (ipc: any): Rpc => {
+export const createRpc = (ipc: IpcConnection): Rpc => {
   const callbacks: Record<number, (value: unknown) => void> = Object.create(null)
-  ipc._resolve = (id: number, response: any): void => {
+  ipc._resolve = (id: number, response: unknown): void => {
     const fn = callbacks[id]
     if (!fn) {
       console.warn(`callback ${id} may already be disposed`)
@@ -36,22 +36,21 @@ export const createRpc = (ipc: any): Rpc => {
     fn(response)
     delete callbacks[id]
   }
-  const rpc: Rpc = {
+  const rpc: Rpc & { readonly ipc: IpcConnection } = {
     async dispose(): Promise<void> {
       await ipc?.dispose()
     },
-    invoke(method: string, ...params: any[]): Promise<any> {
+    invoke(method: string, ...params: readonly unknown[]): Promise<RpcResult> {
       return invokeHelper(callbacks, ipc, method, params, false)
     },
-    invokeAndTransfer(method: string, ...params: any[]): Promise<any> {
+    invokeAndTransfer(method: string, ...params: readonly unknown[]): Promise<RpcResult> {
       return invokeHelper(callbacks, ipc, method, params, true)
     },
-    // @ts-ignore
     ipc,
     /**
-     * @deprecated
-     */
-    send(method: string, ...params: any[]): void {
+    @deprecated
+    */
+    send(method: string, ...params: readonly unknown[]): void {
       const message = JsonRpcEvent.create(method, params)
       ipc.send(message)
     },

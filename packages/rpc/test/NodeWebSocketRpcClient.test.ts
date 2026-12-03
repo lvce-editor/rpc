@@ -42,8 +42,7 @@ test('create - creates rpc client with websocket', async () => {
   const mockRequest = {}
   const mockHandle = {}
 
-  // @ts-ignore
-  mockIpcChild.listen.mockResolvedValue(mockIpc)
+  mockIpcChild.listen.mockImplementation(async () => mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
   const mockCommandMap = { testCommand: jest.fn() }

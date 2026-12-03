@@ -9,17 +9,16 @@ export const create = async ({
   requiresSocket,
   webContents,
 }: {
-  commandMap: any
-  webContents: any
-  requiresSocket?: any
+  commandMap: Readonly<Record<string, unknown>>
+  webContents: Parameters<typeof IpcChildWithRendererProcess2.wrap>[0]
+  requiresSocket?: (method: string) => boolean
 }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
   const ipc = IpcChildWithRendererProcess2.wrap(webContents)
 
   if (requiresSocket) {
-    // @ts-ignore
-    ipc.requiresSocket = requiresSocket
+    Object.assign(ipc, { requiresSocket })
   }
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

@@ -11,12 +11,11 @@ export interface JsonRpcEvent<TParams = unknown> {
   readonly params: TParams
 }
 
-interface Transport {
-  send(message: unknown): void
-  sendAndTransfer?(message: unknown): void
-}
-
-export interface IpcConnection extends Transport {
-  send(message: unknown): void
-  sendAndTransfer?(message: unknown): void
+export interface IpcConnection {
+  _resolve?: (id: number, response: unknown) => void
+  readonly dispose: () => void | Promise<void>
+  execute?: (method: string, ...params: readonly unknown[]) => Promise<unknown>
+  requiresSocket?: (method: string) => boolean
+  readonly send: (message: unknown) => void
+  readonly sendAndTransfer?: (message: unknown, transfer?: readonly unknown[]) => void
 }

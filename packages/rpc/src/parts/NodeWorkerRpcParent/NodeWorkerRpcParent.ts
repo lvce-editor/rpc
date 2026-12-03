@@ -12,12 +12,12 @@ export const create = async ({
   path,
   stdio,
 }: {
-  commandMap: any
+  commandMap: Readonly<Record<string, unknown>>
   argv?: readonly string[]
   execArgv?: readonly string[]
   path: string
   stdio?: string
-  env?: any
+  env?: Readonly<Record<string, string | undefined>>
 }): Promise<RpcWithStdio> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
@@ -31,10 +31,6 @@ export const create = async ({
   const ipc = IpcParentWithNodeWorker.wrap(rawIpc)
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)
-  // @ts-ignore
-  rpc.stdout = ipc._rawIpc.stdout
-  // @ts-ignore
-  rpc.stderr = ipc._rawIpc.stderr
-  // @ts-ignore
-  return rpc
+  const { _rawIpc: streams } = ipc as typeof ipc & { readonly _rawIpc: Pick<RpcWithStdio, 'stderr' | 'stdout'> }
+  return Object.assign(rpc, { stderr: streams.stderr, stdout: streams.stdout })
 }

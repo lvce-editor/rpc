@@ -48,8 +48,7 @@ test('create - creates rpc parent with message port', async () => {
   const mockMessagePort = {}
   const isMessagePortOpen = true
 
-  // @ts-ignore
-  mockIpcParentWithMessagePort.create.mockResolvedValue(mockRawIpc)
+  mockIpcParentWithMessagePort.create.mockImplementation(async () => mockRawIpc)
   mockIpcParentWithMessagePort.wrap.mockReturnValue(mockIpc)
   mockCreateRpc.createRpc.mockReturnValue(mockRpc)
 
@@ -58,8 +57,7 @@ test('create - creates rpc parent with message port', async () => {
   const result = await create({
     commandMap: mockCommandMap,
     isMessagePortOpen,
-    // @ts-ignore
-    messagePort: mockMessagePort,
+    messagePort: mockMessagePort as MessagePort,
   })
 
   expect(mockCommand.register).toHaveBeenCalledWith(mockCommandMap)

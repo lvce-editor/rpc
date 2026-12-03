@@ -9,7 +9,7 @@ test('listen - creates ipc child with given transport and options', async () => 
       return rawIpc
     }),
     signal(): void {},
-    wrap(): any {
+    wrap(): unknown {
       return wrappedIpc
     },
   }

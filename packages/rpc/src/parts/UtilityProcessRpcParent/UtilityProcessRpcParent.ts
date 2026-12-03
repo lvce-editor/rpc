@@ -1,4 +1,5 @@
 import { IpcParentWithElectronUtilityProcess } from '@lvce-editor/ipc'
+import type { Rpc } from '../Rpc/Rpc.ts'
 import * as CreateRpc from '../CreateRpc/CreateRpc.ts'
 import * as FormatUtilityProcessName from '../FormatUtilityProcessName/FormatUtilityProcessName.ts'
 import * as HandleIpc from '../HandleIpc/HandleIpc.ts'
@@ -8,7 +9,13 @@ const { create } = IpcParentWithElectronUtilityProcess
 
 const { wrap } = IpcParentWithElectronUtilityProcess
 
-const effects = ({ name, rawIpc }: { name: string; rawIpc: any }): void => {
+interface UtilityProcess {
+  readonly off: (event: 'exit', listener: () => void) => void
+  readonly on: (event: 'exit', listener: () => void) => void
+  readonly pid?: number
+}
+
+const effects = ({ name, rawIpc }: { name: string; rawIpc: UtilityProcess }): void => {
   if (!rawIpc.pid) {
     return
   }
@@ -25,11 +32,17 @@ const effects = ({ name, rawIpc }: { name: string; rawIpc: any }): void => {
   rawIpc.on('exit', handleExit)
 }
 
-export const createUtilityProcessRpc = async ({ env, name }: { env?: any; name: string }): Promise<any> => {
+export const createUtilityProcessRpc = async ({
+  env,
+  name,
+}: {
+  env?: Readonly<Record<string, string | undefined>>
+  name: string
+}): Promise<Rpc> => {
   const rawIpc = await create({
     env,
   })
-  effects({ name, rawIpc })
+  effects({ name, rawIpc: rawIpc as UtilityProcess })
   const ipc = wrap(rawIpc)
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

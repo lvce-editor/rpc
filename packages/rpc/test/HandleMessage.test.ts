@@ -3,7 +3,8 @@ import * as HandleMessage from '../src/parts/HandleMessage/HandleMessage.js'
 
 test('handleMessage - processes message event', async () => {
   const mockTarget = {
-    postMessage: jest.fn(),
+    dispose: jest.fn<() => void>(),
+    send: jest.fn<(message: unknown) => void>(),
   }
   const mockEvent = {
     data: {
