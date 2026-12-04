@@ -32,4 +32,43 @@ export default defineConfig([
       'e2e/no-imports': 'off',
     },
   },
+  {
+    // This package implements the RPC layer using the underlying IPC and JSON-RPC packages.
+    files: ['packages/rpc/package.json'],
+    rules: {
+      'virtual-dom/no-restricted-dependencies': [
+        'error',
+        { restrictions: { '@lvce-editor/ipc': '^16.14.1', '@lvce-editor/json-rpc': '^8.9.2' } },
+      ],
+    },
+  },
+  {
+    files: [
+      'packages/rpc/src/parts/CreateRpc/CreateRpc.ts',
+      'packages/rpc/src/parts/ElectronMessagePortRpcClient/ElectronMessagePortRpcClient.ts',
+      'packages/rpc/src/parts/ElectronUtilityProcessRpcClient/ElectronUtilityProcessRpcClient.ts',
+      'packages/rpc/src/parts/ElectronUtilityProcessRpcParent/ElectronUtilityProcessRpcParent.ts',
+      'packages/rpc/src/parts/ElectronWebContentsRpcClient/ElectronWebContentsRpcClient.ts',
+      'packages/rpc/src/parts/ElectronWindowRpcClient/ElectronWindowRpcClient.ts',
+      'packages/rpc/src/parts/HandleMessage/HandleMessage.ts',
+      'packages/rpc/src/parts/MessagePortRpcClient/MessagePortRpcClient.ts',
+      'packages/rpc/src/parts/MessagePortRpcParent/MessagePortRpcParent.ts',
+      'packages/rpc/src/parts/ModuleWorkerRpcParent/ModuleWorkerRpcParent.ts',
+      'packages/rpc/src/parts/ModuleWorkerWithMessagePortRpcParent/ModuleWorkerWithMessagePortRpcParent.ts',
+      'packages/rpc/src/parts/NodeForkedProcessRpcClient/NodeForkedProcessRpcClient.ts',
+      'packages/rpc/src/parts/NodeForkedProcessRpcParent/NodeForkedProcessRpcParent.ts',
+      'packages/rpc/src/parts/NodeWebSocketRpcClient/NodeWebSocketRpcClient.ts',
+      'packages/rpc/src/parts/NodeWorkerRpcClient/NodeWorkerRpcClient.ts',
+      'packages/rpc/src/parts/NodeWorkerRpcParent/NodeWorkerRpcParent.ts',
+      'packages/rpc/src/parts/PlainMessagePortRpc/PlainMessagePortRpc.ts',
+      'packages/rpc/src/parts/Rpc/Rpc.ts',
+      'packages/rpc/src/parts/UtilityProcessRpcParent/UtilityProcessRpcParent.ts',
+      'packages/rpc/src/parts/WebSocketRpcParent/WebSocketRpcParent.ts',
+      'packages/rpc/src/parts/WebWorkerRpcClient/WebWorkerRpcClient.ts',
+      'packages/rpc/src/parts/WebWorkerRpcClient2/WebWorkerRpcClient2.ts',
+    ],
+    rules: {
+      'rpc/no-low-level-rpc-packages': ['error', { allow: ['@lvce-editor/ipc', '@lvce-editor/json-rpc'] }],
+    },
+  },
 ])
