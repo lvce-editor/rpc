@@ -200,3 +200,23 @@ test('serializeError - non error value', () => {
     message: 'oops',
   })
 })
+
+test('dispose rejects pending invocations', async () => {
+  const deferred = createDeferred<number>()
+  const { rpc1, rpc2 } = createPair({}, { wait: () => deferred.promise })
+  const pending = rpc1.invoke('wait')
+  await rpc1.dispose()
+  const error = await getError(pending)
+  expect(error.name).toBe('RpcDisposedError')
+  expect(error.message).toBe('Rpc was disposed before wait received a response')
+  deferred.resolve(1)
+  await rpc2.dispose()
+})
+
+test('invoke after dispose rejects', async () => {
+  const { rpc1, rpc2 } = createPair({}, { one: () => 1 })
+  await rpc1.dispose()
+  const error = await getError(rpc1.invoke('one'))
+  expect(error.name).toBe('RpcDisposedError')
+  await rpc2.dispose()
+})

@@ -161,3 +161,23 @@ test('createRpc - invokeAndTransfer method handles rejection', async () => {
   await expect(rpc.invokeAndTransfer('test-method', transferable)).rejects.toThrow('Test error')
   mockIpc.dispose()
 })
+
+test('createRpc - dispose rejects pending invocations', async () => {
+  const mockIpc = new MockIpc()
+  HandleIpc.handleIpc(mockIpc)
+  mockIpc.send.mockImplementation(() => {
+    // The remote side never responds, for example because its worker was terminated.
+  })
+  const rpc = CreateRpc.createRpc(mockIpc)
+  const pending = rpc.invoke('test-method')
+  await rpc.dispose()
+  await expect(pending).rejects.toThrow('Rpc was disposed before test-method received a response')
+})
+
+test('createRpc - invoke after dispose rejects without sending', async () => {
+  const mockIpc = new MockIpc()
+  const rpc = CreateRpc.createRpc(mockIpc)
+  await rpc.dispose()
+  await expect(rpc.invoke('test-method')).rejects.toThrow('Rpc was disposed before test-method received a response')
+  expect(mockIpc.send).not.toHaveBeenCalled()
+})
