@@ -46,6 +46,8 @@ const getParentRpcFactory = (argv: readonly string[]): typeof ElectronUtilityPro
 }
 
 export const create = async ({ commandMap }: CreateOptions): Promise<Rpc> => {
+  // Electron delivers a MessagePortMain here, which is the port type the IPC child expects.
+  type ElectronMessagePort = Parameters<typeof ElectronMessagePortRpcClient.create>[0]['messagePort']
   let attached = false
   let controlPortAttached = false
 
@@ -64,7 +66,7 @@ export const create = async ({ commandMap }: CreateOptions): Promise<Rpc> => {
   }
 
   const parentCommandMap: Record<string, (...args: readonly never[]) => unknown> = {
-    async 'HandleElectronMessagePort.handleElectronMessagePort'(messagePort: MessagePort): Promise<void> {
+    async 'HandleElectronMessagePort.handleElectronMessagePort'(messagePort: ElectronMessagePort): Promise<void> {
       if (controlPortAttached) {
         throw new Error('Node rpc process already has a control connection')
       }
@@ -80,7 +82,7 @@ export const create = async ({ commandMap }: CreateOptions): Promise<Rpc> => {
         throw error
       }
     },
-    'NodeRpcProcess.handleElectronMessagePort'(messagePort: MessagePort): Promise<void> {
+    'NodeRpcProcess.handleElectronMessagePort'(messagePort: ElectronMessagePort): Promise<void> {
       return attach(() => ElectronMessagePortRpcClient.create({ commandMap, messagePort }))
     },
     'NodeRpcProcess.handleWebSocket'(handle: unknown, request: unknown): Promise<void> {
