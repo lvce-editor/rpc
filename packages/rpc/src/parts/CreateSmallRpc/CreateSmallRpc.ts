@@ -1,4 +1,5 @@
 import type { Rpc } from '../Rpc/Rpc.ts'
+import { RpcDisposedError } from '../RpcDisposedError/RpcDisposedError.ts'
 
 // A small json rpc implementation for web workers and message ports.
 // Unlike the regular rpc implementations, it does not depend on
@@ -153,7 +154,9 @@ class CommandNotFoundError extends Error {
 
 export const createSmallRpc = (port: SmallRpcPort, commandMap: SmallRpcCommandMap): Rpc => {
   const callbacks: Record<number, (message: JsonRpcMessage) => void> = Object.create(null)
+  const methods: Record<number, string> = Object.create(null)
   let id = 0
+  let disposed = false
 
   const execute = async (method: string, params: readonly unknown[]): Promise<unknown> => {
     const fn = commandMap[method] as ((...args: readonly unknown[]) => unknown) | undefined
@@ -203,16 +206,35 @@ export const createSmallRpc = (port: SmallRpcPort, commandMap: SmallRpcCommandMa
   }
 
   const invoke = async (method: string, params: readonly unknown[], transfer: boolean): Promise<unknown> => {
+    if (disposed) {
+      throw new RpcDisposedError(method)
+    }
     const messageId = ++id
     const promise = new Promise<JsonRpcMessage>((resolve) => {
       callbacks[messageId] = resolve
     })
+    methods[messageId] = method
     port.postMessage({ id: messageId, jsonrpc: '2.0', method, params }, transfer ? getTransferrables(params) : [])
     const response = await promise
+    delete methods[messageId]
+    if (response.error instanceof RpcDisposedError) {
+      throw response.error
+    }
     if ('error' in response) {
       throw restoreError(response.error)
     }
     return response.result
+  }
+
+  // A closed port can never deliver responses, so settle pending invocations
+  // instead of leaving their callers waiting forever.
+  const rejectPending = (): void => {
+    for (const key of Object.keys(callbacks)) {
+      const messageId = Number(key)
+      const callback = callbacks[messageId]
+      delete callbacks[messageId]
+      callback({ error: new RpcDisposedError(methods[messageId] || 'request'), id: messageId })
+    }
   }
 
   port.addEventListener('message', handleMessage)
@@ -220,7 +242,12 @@ export const createSmallRpc = (port: SmallRpcPort, commandMap: SmallRpcCommandMa
 
   return {
     async dispose(): Promise<void> {
-      port.close?.()
+      disposed = true
+      try {
+        port.close?.()
+      } finally {
+        rejectPending()
+      }
     },
     invoke(method: string, ...params: readonly unknown[]): Promise<unknown> {
       return invoke(method, params, false)
