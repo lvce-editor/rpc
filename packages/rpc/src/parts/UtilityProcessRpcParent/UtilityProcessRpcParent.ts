@@ -42,7 +42,8 @@ export const createUtilityProcessRpc = async ({
   const rawIpc = await create({
     env,
   })
-  effects({ name, rawIpc: rawIpc as UtilityProcess })
+  // The IPC type declares a structural MessagePortMainLike; at runtime this is the Electron UtilityProcess.
+  effects({ name, rawIpc: rawIpc as unknown as UtilityProcess })
   const ipc = wrap(rawIpc)
   HandleIpc.handleIpc(ipc)
   const rpc = CreateRpc.createRpc(ipc)

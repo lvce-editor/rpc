@@ -45,7 +45,11 @@ test('create returns rpc and sets up ipc', async () => {
   const { create } = await import('../src/parts/ElectronWindowRpcClient/ElectronWindowRpcClient.js')
 
   const commandMap = { foo: 'bar' }
-  const window = { id: 1 }
+  const window = {
+    addEventListener: jest.fn(),
+    postMessage: jest.fn(),
+    removeEventListener: jest.fn(),
+  }
 
   const rpc = await create({ commandMap, window })
 
