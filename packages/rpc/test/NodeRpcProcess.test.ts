@@ -24,22 +24,10 @@ const mockNodeWebSocketRpcClient = {
   create: jest.fn<CreateRpcClient>(),
 }
 
-jest.unstable_mockModule(
-  '../src/parts/ElectronMessagePortRpcClient/ElectronMessagePortRpcClient.js',
-  () => mockElectronMessagePortRpcClient,
-)
-jest.unstable_mockModule(
-  '../src/parts/ElectronUtilityProcessRpcClient/ElectronUtilityProcessRpcClient.js',
-  () => mockElectronUtilityProcessRpcClient,
-)
-jest.unstable_mockModule(
-  '../src/parts/NodeForkedProcessRpcClient/NodeForkedProcessRpcClient.js',
-  () => mockNodeForkedProcessRpcClient,
-)
-jest.unstable_mockModule(
-  '../src/parts/NodeWebSocketRpcClient/NodeWebSocketRpcClient.js',
-  () => mockNodeWebSocketRpcClient,
-)
+jest.unstable_mockModule('../src/parts/ElectronMessagePortRpcClient/ElectronMessagePortRpcClient.js', () => mockElectronMessagePortRpcClient)
+jest.unstable_mockModule('../src/parts/ElectronUtilityProcessRpcClient/ElectronUtilityProcessRpcClient.js', () => mockElectronUtilityProcessRpcClient)
+jest.unstable_mockModule('../src/parts/NodeForkedProcessRpcClient/NodeForkedProcessRpcClient.js', () => mockNodeForkedProcessRpcClient)
+jest.unstable_mockModule('../src/parts/NodeWebSocketRpcClient/NodeWebSocketRpcClient.js', () => mockNodeWebSocketRpcClient)
 
 const NodeRpcProcess = await import('../src/parts/NodeRpcProcess/NodeRpcProcess.js')
 
@@ -138,9 +126,7 @@ test('rejects a second Electron secondary control port', async () => {
 
 test('allows retrying after Electron secondary control setup fails', async () => {
   mockElectronUtilityProcessRpcClient.create.mockResolvedValue(createMockRpc())
-  mockElectronMessagePortRpcClient.create
-    .mockRejectedValueOnce(new Error('control failed'))
-    .mockResolvedValueOnce(createMockRpc())
+  mockElectronMessagePortRpcClient.create.mockRejectedValueOnce(new Error('control failed')).mockResolvedValueOnce(createMockRpc())
   await NodeRpcProcess.create({ commandMap: {} })
   const [{ commandMap }] = mockElectronUtilityProcessRpcClient.create.mock.calls[0]
 
@@ -215,17 +201,13 @@ test('rejects a second extension connection', async () => {
 
   await commandMap['NodeRpcProcess.handleElectronMessagePort']({})
 
-  await expect(commandMap['NodeRpcProcess.handleElectronMessagePort']({})).rejects.toThrow(
-    'Node rpc process already has a connection',
-  )
+  await expect(commandMap['NodeRpcProcess.handleElectronMessagePort']({})).rejects.toThrow('Node rpc process already has a connection')
 })
 
 test('allows retrying after extension connection setup fails', async () => {
   const parentRpc = createMockRpc()
   mockElectronUtilityProcessRpcClient.create.mockResolvedValue(parentRpc)
-  mockElectronMessagePortRpcClient.create
-    .mockRejectedValueOnce(new Error('connection failed'))
-    .mockResolvedValueOnce(createMockRpc())
+  mockElectronMessagePortRpcClient.create.mockRejectedValueOnce(new Error('connection failed')).mockResolvedValueOnce(createMockRpc())
   await NodeRpcProcess.create({ commandMap: {} })
   const [{ commandMap }] = mockElectronUtilityProcessRpcClient.create.mock.calls[0]
 

@@ -6,11 +6,7 @@ import { RpcDisposedError } from '../RpcDisposedError/RpcDisposedError.ts'
 // @lvce-editor/ipc, @lvce-editor/json-rpc or a global command registry.
 
 export interface SmallRpcPort {
-  readonly addEventListener: (
-    type: 'message',
-    listener: (event: MessageEvent) => void,
-    options?: AddEventListenerOptions,
-  ) => void
+  readonly addEventListener: (type: 'message', listener: (event: MessageEvent) => void, options?: AddEventListenerOptions) => void
   readonly close?: () => void
   readonly postMessage: (message: unknown, transfer: Transferable[]) => void
   readonly start?: () => void

@@ -2,13 +2,7 @@
 import type { Rpc } from '../Rpc/Rpc.ts'
 import { createSmallRpc, type SmallRpcCommandMap } from '../CreateSmallRpc/CreateSmallRpc.ts'
 
-export const create = async ({
-  commandMap,
-  send,
-}: {
-  commandMap: SmallRpcCommandMap
-  send: (port: MessagePort) => Promise<void>
-}): Promise<Rpc> => {
+export const create = async ({ commandMap, send }: { commandMap: SmallRpcCommandMap; send: (port: MessagePort) => Promise<void> }): Promise<Rpc> => {
   let rpcPromise: Promise<Rpc> | undefined
   const getRpc = (): Promise<Rpc> => {
     rpcPromise ||= (async (): Promise<Rpc> => {

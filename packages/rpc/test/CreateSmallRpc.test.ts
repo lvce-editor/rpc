@@ -1,12 +1,7 @@
 /* eslint-disable n/no-unsupported-features/es-syntax */
 import { expect, test } from '@jest/globals'
 import type { Rpc } from '../src/parts/Rpc/Rpc.ts'
-import {
-  createSmallRpc,
-  restoreError,
-  serializeError,
-  type SmallRpcCommandMap,
-} from '../src/parts/CreateSmallRpc/CreateSmallRpc.ts'
+import { createSmallRpc, restoreError, serializeError, type SmallRpcCommandMap } from '../src/parts/CreateSmallRpc/CreateSmallRpc.ts'
 import * as PlainMessagePortRpc from '../src/parts/PlainMessagePortRpc/PlainMessagePortRpc.ts'
 
 const createDeferred = <T>(): PromiseWithResolvers<T> => {
@@ -24,10 +19,7 @@ const getError = async (promise: Promise<unknown>): Promise<ErrorWithProperties>
   throw new Error('expected promise to reject')
 }
 
-const createPair = (
-  commandMap1: SmallRpcCommandMap,
-  commandMap2: SmallRpcCommandMap,
-): { readonly rpc1: Rpc; readonly rpc2: Rpc } => {
+const createPair = (commandMap1: SmallRpcCommandMap, commandMap2: SmallRpcCommandMap): { readonly rpc1: Rpc; readonly rpc2: Rpc } => {
   const { port1, port2 } = new MessageChannel()
   const rpc1 = createSmallRpc(port1, commandMap1)
   const rpc2 = createSmallRpc(port2, commandMap2)

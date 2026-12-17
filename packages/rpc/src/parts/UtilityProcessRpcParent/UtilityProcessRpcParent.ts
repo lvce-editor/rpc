@@ -32,13 +32,7 @@ const effects = ({ name, rawIpc }: { name: string; rawIpc: UtilityProcess }): vo
   rawIpc.on('exit', handleExit)
 }
 
-export const createUtilityProcessRpc = async ({
-  env,
-  name,
-}: {
-  env?: Readonly<Record<string, string | undefined>>
-  name: string
-}): Promise<Rpc> => {
+export const createUtilityProcessRpc = async ({ env, name }: { env?: Readonly<Record<string, string | undefined>>; name: string }): Promise<Rpc> => {
   const rawIpc = await create({
     env,
   })
