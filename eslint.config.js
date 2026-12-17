@@ -36,10 +36,7 @@ export default defineConfig([
     // This package implements the RPC layer using the underlying IPC and JSON-RPC packages.
     files: ['packages/rpc/package.json'],
     rules: {
-      'virtual-dom/no-restricted-dependencies': [
-        'error',
-        { restrictions: { '@lvce-editor/ipc': '^16.14.1', '@lvce-editor/json-rpc': '^8.9.2' } },
-      ],
+      'virtual-dom/no-restricted-dependencies': ['error', { restrictions: { '@lvce-editor/ipc': '^16.14.1', '@lvce-editor/json-rpc': '^8.9.2' } }],
     },
   },
   {

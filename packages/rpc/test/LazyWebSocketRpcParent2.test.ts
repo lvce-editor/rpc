@@ -8,15 +8,11 @@ const create = jest.fn(async () => ({
   send: (): void => {},
 }))
 
-jest.unstable_mockModule(
-  '../src/parts/WebSocketRpcParent2/WebSocketRpcParent2.js',
-  () => ({
-    create,
-  }),
-)
+jest.unstable_mockModule('../src/parts/WebSocketRpcParent2/WebSocketRpcParent2.js', () => ({
+  create,
+}))
 
-const LazyWebSocketRpcParent2 =
-  await import('../src/parts/LazyWebSocketRpcParent2/LazyWebSocketRpcParent2.js')
+const LazyWebSocketRpcParent2 = await import('../src/parts/LazyWebSocketRpcParent2/LazyWebSocketRpcParent2.js')
 
 test('create forwards onClose when the rpc is initialized', async () => {
   const commandMap = {}

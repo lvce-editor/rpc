@@ -5,13 +5,7 @@ import * as Command from '../Command/Command.ts'
 import * as CreateRpc from '../CreateRpc/CreateRpc.ts'
 import * as HandleIpc from '../HandleIpc/HandleIpc.ts'
 
-export const create = async ({
-  commandMap,
-  webSocket,
-}: {
-  commandMap: Readonly<Record<string, unknown>>
-  webSocket: WebSocket
-}): Promise<Rpc> => {
+export const create = async ({ commandMap, webSocket }: { commandMap: Readonly<Record<string, unknown>>; webSocket: WebSocket }): Promise<Rpc> => {
   // TODO create a commandMap per rpc instance
   Command.register(commandMap)
   let rawIpc: WebSocket

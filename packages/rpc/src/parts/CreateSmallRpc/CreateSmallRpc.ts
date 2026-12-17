@@ -6,11 +6,7 @@ import { RpcDisposedError } from '../RpcDisposedError/RpcDisposedError.ts'
 // @lvce-editor/ipc, @lvce-editor/json-rpc or a global command registry.
 
 export interface SmallRpcPort {
-  readonly addEventListener: (
-    type: 'message',
-    listener: (event: MessageEvent) => void,
-    options?: AddEventListenerOptions,
-  ) => void
+  readonly addEventListener: (type: 'message', listener: (event: MessageEvent) => void, options?: AddEventListenerOptions) => void
   readonly close?: () => void
   readonly postMessage: (message: unknown, transfer: Transferable[]) => void
   readonly start?: () => void
@@ -39,7 +35,7 @@ interface ErrorLike {
 const Custom = -32_001
 const MethodNotFound = -32_601
 
-const isTransferrable = (value: unknown): value is Transferable => {
+const isTransferrable = (value: unknown): value is MessagePort | OffscreenCanvas => {
   return (
     (typeof MessagePort !== 'undefined' && value instanceof MessagePort) ||
     (typeof OffscreenCanvas !== 'undefined' && value instanceof OffscreenCanvas)
@@ -197,7 +193,7 @@ export const createSmallRpc = (port: SmallRpcPort, commandMap: SmallRpcCommandMa
       void handleRequest(jsonRpcMessage)
       return
     }
-    const callback = callbacks[Number(jsonRpcMessage.id)]
+    const callback = callbacks[Number(jsonRpcMessage.id)] as ((message: JsonRpcMessage) => void) | undefined
     if (!callback) {
       return
     }
