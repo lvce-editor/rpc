@@ -52,7 +52,7 @@ export const createRpc = (ipc: IpcConnection): Rpc => {
   const callbacks: Record<number, (value: unknown) => void> = Object.create(null)
   const state: DisposeState = { disposed: false, methods: Object.create(null) }
   ipc._resolve = (id: number, response: unknown): void => {
-    const fn = callbacks[id]
+    const fn = callbacks[id] as ((value: unknown) => void) | undefined
     if (!fn) {
       console.warn(`callback ${id} may already be disposed`)
       return
@@ -64,7 +64,7 @@ export const createRpc = (ipc: IpcConnection): Rpc => {
     async dispose(): Promise<void> {
       state.disposed = true
       try {
-        await ipc?.dispose()
+        await ipc.dispose()
       } finally {
         rejectPending(callbacks, state)
       }

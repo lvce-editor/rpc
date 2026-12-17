@@ -35,7 +35,7 @@ interface ErrorLike {
 const Custom = -32_001
 const MethodNotFound = -32_601
 
-const isTransferrable = (value: unknown): value is Transferable => {
+const isTransferrable = (value: unknown): value is MessagePort | OffscreenCanvas => {
   return (
     (typeof MessagePort !== 'undefined' && value instanceof MessagePort) ||
     (typeof OffscreenCanvas !== 'undefined' && value instanceof OffscreenCanvas)
@@ -193,7 +193,7 @@ export const createSmallRpc = (port: SmallRpcPort, commandMap: SmallRpcCommandMa
       void handleRequest(jsonRpcMessage)
       return
     }
-    const callback = callbacks[Number(jsonRpcMessage.id)]
+    const callback = callbacks[Number(jsonRpcMessage.id)] as ((message: JsonRpcMessage) => void) | undefined
     if (!callback) {
       return
     }

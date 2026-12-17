@@ -23,6 +23,7 @@ test('should create RPC with transferred message port', async () => {
 
   // Cleanup
   await result.dispose()
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- capturedPort is assigned inside the send callback; TS does not track that across the awaited create()
   if (capturedPort) {
     ;(capturedPort as MessagePort).close()
   }

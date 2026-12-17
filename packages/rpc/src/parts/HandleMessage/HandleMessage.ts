@@ -19,8 +19,8 @@ export const handleMessage = (event: Readonly<{ data: unknown; target?: Readonly
     return Promise.resolve()
   }
   const target = event.target as Readonly<IpcConnection>
-  const actualRequiresSocket = target?.requiresSocket || requiresSocket
-  const actualExecute = target?.execute || Command.execute
+  const actualRequiresSocket = target.requiresSocket || requiresSocket
+  const actualExecute = target.execute || Command.execute
 
   return handleJsonRpcMessage(target, event.data, actualExecute, target._resolve, preparePrettyError, logError, actualRequiresSocket)
 }
