@@ -32,7 +32,7 @@ test('parent and child worker send messages back and forth', async () => {
   expect(pingResult).toBe('pong: test message')
 
   const echoResult = await rpc.invoke('echo', { test: 'data' })
-  expect(echoResult).toEqual({ test: 'data' })
+  expect({ ...echoResult }).toStrictEqual({ test: 'data' })
 
   // Terminate the worker process
   await rpc.dispose()

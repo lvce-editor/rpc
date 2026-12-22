@@ -35,16 +35,16 @@ afterEach(() => {
 test('create - with message port', async () => {
   const { port1, port2 } = new MessageChannel()
   const promise = create({ commandMap: { add: (a: number, b: number) => a + b } })
-  expect(posted).toEqual(['ready'])
+  expect(posted).toStrictEqual(['ready'])
   dispatch({ id: 1, jsonrpc: '2.0', method: 'initialize', params: ['message-port', port2] })
   const rpc = await promise
-  expect(posted).toEqual(['ready', { id: 1, jsonrpc: '2.0', result: null }])
+  expect(posted).toStrictEqual(['ready', { id: 1, jsonrpc: '2.0', result: null }])
   const response = new Promise<unknown>((resolve) => {
     port1.addEventListener('message', (event) => resolve(event.data), { once: true })
   })
   port1.start()
   port1.postMessage({ id: 2, jsonrpc: '2.0', method: 'add', params: [1, 2] })
-  expect(await response).toEqual({ id: 2, jsonrpc: '2.0', result: 3 })
+  expect({ ...((await response) as object) }).toStrictEqual({ id: 2, jsonrpc: '2.0', result: 3 })
   await rpc.dispose()
   port1.close()
 })
@@ -57,7 +57,7 @@ test('create - with global scope', async () => {
   onPost = resolve
   dispatch({ id: 2, jsonrpc: '2.0', method: 'add', params: [2, 3] })
   await response
-  expect(posted).toEqual(['ready', { id: 2, jsonrpc: '2.0', result: 5 }])
+  expect(posted).toStrictEqual(['ready', { id: 2, jsonrpc: '2.0', result: 5 }])
 })
 
 test('create - unexpected first message', async () => {
