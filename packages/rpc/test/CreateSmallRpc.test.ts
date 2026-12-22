@@ -139,7 +139,7 @@ test('ignores ready and unknown messages', async () => {
   port1.addEventListener('message', (event) => resolve(event.data), { once: true })
   port1.start()
   port1.postMessage({ id: 1, jsonrpc: '2.0', method: 'add', params: [1, 2] })
-  expect(await promise).toEqual({ id: 1, jsonrpc: '2.0', result: 3 })
+  expect({ ...((await promise) as object) }).toStrictEqual({ id: 1, jsonrpc: '2.0', result: 3 })
   port1.close()
   await rpc.dispose()
 })
@@ -186,7 +186,7 @@ test('restoreError - code frame', () => {
 })
 
 test('serializeError - non error value', () => {
-  expect(serializeError('oops')).toEqual({
+  expect(serializeError('oops')).toStrictEqual({
     code: -32_001,
     data: { code: undefined, codeFrame: undefined, name: undefined, stack: '', type: 'String' },
     message: 'oops',
